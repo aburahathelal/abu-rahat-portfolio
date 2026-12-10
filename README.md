@@ -5,9 +5,9 @@ The portfolio is a Next.js app. Public content can be read without a Supabase ac
 ## Run locally
 
 1. Install Node.js 20.9 or newer.
-2. Run `npm install` then copy `.env.example` to `.env.local`.
+2. Run `npm install` then copy `.env.example` to `.env.local`. Set `PORTFOLIO_SITE_URL` to the production origin in the deployment environment.
 3. Create a Supabase project and fill `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`.
-4. In Supabase SQL Editor, run `supabase/migrations/202612100001_portfolio.sql`.
+4. In Supabase SQL Editor, run every SQL migration in `supabase/migrations` in filename order.
 5. In Supabase Authentication, create the admin user you will use to sign in. Disable public sign-ups.
 6. Run the commented admin membership SQL at the end of the migration, replacing the email with your admin email.
 7. Run `npm run dev` and open the printed development URL. Sign in at `/admin/login` and choose “Import original portfolio content” once.

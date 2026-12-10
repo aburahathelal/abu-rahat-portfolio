@@ -1,4 +1,4 @@
-import legacy from "./legacy-seed.json";
+import legacy from "../../legacy-seed.json";
 import type { PortfolioData, PortfolioItem, PortfolioProfile, PortfolioSkill } from "./types";
 
 type LegacyItem = {

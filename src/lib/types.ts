@@ -42,6 +42,8 @@ export type PortfolioData = {
   skills: PortfolioSkill[];
 };
 
+export type PortfolioRole = "super_admin" | "editor" | "content_manager" | "viewer";
+
 export const PORTFOLIO_SECTIONS = [
   ["experience", "Experience"],
   ["education", "Education"],

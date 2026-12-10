@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AdminEditor from "@/components/admin-editor";
+import { getCmsAdminData } from "@/lib/cms-data";
 import { getPortfolioData } from "@/lib/portfolio-data";
-import { getAdminStatus } from "@/lib/supabase/admin";
+import { getAdminStatus, getPortfolioRole } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +17,12 @@ export default async function AdminPage() {
   if (status === "database-error") {
     return <SetupNotice title="Apply the Supabase migration before signing in" />;
   }
+  const role = await getPortfolioRole();
+  if (!role) return <SetupNotice title="Apply the portfolio roles migration first" />;
 
-  const result = await getPortfolioData();
+  const [result, cmsData] = await Promise.all([getPortfolioData(), getCmsAdminData(role)]);
   if (result.readError) return <SetupNotice title="The portfolio tables are not ready yet" />;
-  return <AdminEditor initialData={result.data} needsImport={result.needsImport} />;
+  return <AdminEditor initialData={result.data} needsImport={result.needsImport} role={role} cmsData={cmsData} />;
 }
 
 function SetupNotice({ title }: { title: string }) {
