@@ -23,12 +23,6 @@ function initialsFor(name: string) {
   return words.slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "AR";
 }
 
-function splitName(name: string) {
-  const words = name.replace(/^(Md\.?|Mst\.?)\s+/i, "").trim().split(/\s+/).filter(Boolean);
-  const split = Math.max(1, Math.ceil(words.length / 2));
-  return [words.slice(0, split).join(" "), words.slice(split).join(" ")];
-}
-
 function mapPreview(item: PortfolioItem): Preview {
   return {
     title: item.title,
@@ -46,7 +40,7 @@ export default function PortfolioHome({ data }: { data: PortfolioData }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
-  const name = splitName(profile.fullName);
+  const displayName = profile.fullName.replace(/^(Md\.?|Mst\.?)\s+/i, "");
   const extraItems = useMemo(() => items.filter((item) => !PUBLIC_SECTIONS.includes(item.section)), [items]);
 
   useEffect(() => {
@@ -145,7 +139,7 @@ export default function PortfolioHome({ data }: { data: PortfolioData }) {
         <section className="hero-viewport" id="home">
           <div className="hero-shell">
             <div className="hero-copy" data-reveal>
-              <h1>{name[0]}{name[1] && <span>{name[1]}</span>}</h1>
+              <h1>{displayName}</h1>
               <p className="hero-title">{profile.title}</p>
               <p className="hero-summary">{profile.summary}</p>
               <div className="hero-actions">
@@ -162,23 +156,9 @@ export default function PortfolioHome({ data }: { data: PortfolioData }) {
               style={{ "--tilt-x": `${heroTilt.x}deg`, "--tilt-y": `${heroTilt.y}deg` } as CSSProperties}
             >
               <div className="scene-particles" aria-hidden="true" />
-              <div className="scene-orbit orbit-a" aria-hidden="true" />
-              <div className="scene-orbit orbit-b" aria-hidden="true" />
               <button className="portrait-object has-photo" onClick={showProfilePreview} aria-label="Preview profile portrait">
-                <Image src={profile.photoUrl || "/profile-logo.jpeg"} alt={`Portrait of ${profile.fullName}`} fill sizes="(max-width: 760px) 40vw, 260px" priority unoptimized={!canOptimizePortfolioImage(profile.photoUrl || "/profile-logo.jpeg")} />
-                <span className="portrait-caption">Profile portrait</span>
+                <Image src={profile.photoUrl || "/profile-logo.jpeg"} alt={`Portrait of ${profile.fullName}`} fill sizes="(max-width: 760px) 72vw, 420px" priority unoptimized={!canOptimizePortfolioImage(profile.photoUrl || "/profile-logo.jpeg")} />
               </button>
-              <div className="workbench-object" aria-hidden="true">
-                <div className="workbench-top"><span>ARH / PORTFOLIO</span><span className="online-dot" /></div>
-                <p className="workbench-kicker">COMPUTER SCIENCE</p>
-                <div className="workbench-heading">Build<br /><strong>with purpose</strong></div>
-                <div className="workbench-bars"><i /><i /><i /></div>
-                <div className="workbench-bottom"><span>DESIGN · CODE · RESEARCH</span><b>↗</b></div>
-              </div>
-              <div className="cube-object" aria-hidden="true"><span>AR</span><i /><i /><i /><i /><i /></div>
-              <div className="scene-chip chip-a" aria-hidden="true">Software</div>
-              <div className="scene-chip chip-b" aria-hidden="true">Creative media</div>
-              <p className="scene-index" aria-hidden="true">01 / 06</p>
             </div>
           </div>
           <a className="scroll-cue" href="#about"><span />Scroll to explore</a>
