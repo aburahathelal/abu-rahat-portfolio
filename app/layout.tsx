@@ -31,6 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: siteUrl,
     title: { default: title, template: "%s | Abu Rahat Helal Sikder" },
     description,
+    icons: {
+      icon: [{ url: "/rahat-logo.jpg", type: "image/jpeg" }],
+      apple: [{ url: "/rahat-logo.jpg", type: "image/jpeg" }],
+    },
     alternates: canonical ? { canonical } : undefined,
     openGraph: { type: "website", title, description, images: [{ url: image, width: 1600, height: 1800, alt: "Abu Rahat Helal Sikder" }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
