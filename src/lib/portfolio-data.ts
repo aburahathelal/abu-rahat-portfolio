@@ -34,9 +34,12 @@ export async function getPortfolioData(): Promise<PortfolioReadResult> {
     const rows = itemResult.data ?? [];
     const skillRows = skillResult.data ?? [];
     const profileRow = profileResult.data;
-    if (!profileRow && rows.length === 0 && skillRows.length === 0) {
-      return { data: seed, configured: true, needsImport: true, readError: false };
-    }
+    const importedKeys = new Set(rows.map((row) => row.seed_key).filter((key): key is string => Boolean(key)));
+    const importedSkills = new Set(skillRows.map((skill) => skill.label));
+    const needsImport =
+      !profileRow ||
+      seed.items.some((item) => item.legacyKey && !importedKeys.has(item.legacyKey)) ||
+      seed.skills.some((skill) => !importedSkills.has(skill.label));
 
     const imageUrl = (path: string | null) =>
       path ? supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl : null;
@@ -81,7 +84,7 @@ export async function getPortfolioData(): Promise<PortfolioReadResult> {
       sortOrder: row.sort_order,
     }));
 
-    return { data: { profile, items, skills }, configured: true, needsImport: false, readError: false };
+    return { data: { profile, items, skills }, configured: true, needsImport, readError: false };
   } catch {
     return { data: seed, configured: true, needsImport: true, readError: true };
   }

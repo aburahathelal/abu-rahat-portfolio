@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
+import { getSiteOrigin } from "@/lib/site-url";
 import "./globals.css";
 
-const configuredSiteUrl = process.env.PORTFOLIO_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
-const siteUrl = (() => { try { return new URL(configuredSiteUrl); } catch { return new URL("http://localhost:3000"); } })();
+const siteUrl = new URL(getSiteOrigin());
 
 export async function generateMetadata(): Promise<Metadata> {
   const fallbackTitle = "Abu Rahat Helal Sikder | Digital Portfolio";

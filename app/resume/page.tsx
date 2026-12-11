@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicPortfolioDocuments } from "@/lib/document-data";
+import { getSiteOrigin } from "@/lib/site-url";
 
-export const metadata: Metadata = { title: "Resume & documents", description: "Public resume and documents for Abu Rahat Helal Sikder." };
+export const metadata: Metadata = {
+  title: "Resume & documents",
+  description: "Public resume and documents for Abu Rahat Helal Sikder.",
+  alternates: { canonical: new URL("/resume", getSiteOrigin()).toString() },
+};
 export const dynamic = "force-dynamic";
 
 export default async function ResumePage() {

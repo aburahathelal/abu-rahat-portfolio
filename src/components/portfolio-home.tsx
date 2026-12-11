@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { PUBLIC_SECTIONS, SECTION_LABELS, type PortfolioData, type PortfolioItem } from "@/lib/types";
 import { canOptimizePortfolioImage } from "@/lib/image-utils";
 import ContactForm from "./contact-form";
@@ -40,6 +40,7 @@ export default function PortfolioHome({ data }: { data: PortfolioData }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
+  const closePreview = useCallback(() => setPreview(null), []);
   const displayName = profile.fullName.replace(/^(Md\.?|Mst\.?)\s+/i, "");
   const extraItems = useMemo(() => items.filter((item) => !PUBLIC_SECTIONS.includes(item.section)), [items]);
 
@@ -211,7 +212,7 @@ export default function PortfolioHome({ data }: { data: PortfolioData }) {
 
       <footer className="site-footer"><div className="section-shell"><span>© {new Date().getFullYear()} {profile.fullName}</span><span>Software · Design · Research</span><Link href="/admin/login">Admin</Link></div></footer>
 
-      {preview && <PreviewDialog preview={preview} onClose={() => setPreview(null)} />}
+      {preview && <PreviewDialog preview={preview} onClose={closePreview} />}
     </>
   );
 }
@@ -243,9 +244,39 @@ function ContactRow({ label, value, href }: { label: string; value: string; href
 }
 
 function PreviewDialog({ preview, onClose }: { preview: Preview; onClose: () => void }) {
+  const dialogRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const getFocusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ));
+    (getFocusable()[0] ?? dialog).focus();
+    const trapTab = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+      } else if (event.shiftKey && document.activeElement === focusable[0]) {
+        event.preventDefault();
+        focusable[focusable.length - 1].focus();
+      } else if (!event.shiftKey && document.activeElement === focusable[focusable.length - 1]) {
+        event.preventDefault();
+        focusable[0].focus();
+      }
+    };
+    document.addEventListener("keydown", trapTab);
+    return () => {
+      document.removeEventListener("keydown", trapTab);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [onClose]);
+
   return (
     <div className="preview-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className={`preview-dialog${preview.imageUrl || preview.initials ? " has-media" : ""}`} role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <section ref={dialogRef} tabIndex={-1} className={`preview-dialog${preview.imageUrl || preview.initials ? " has-media" : ""}`} role="dialog" aria-modal="true" aria-labelledby="preview-title">
         <button className="preview-close" onClick={onClose} aria-label="Close preview">×</button>
         {(preview.imageUrl || preview.initials) && <div className="preview-image">{preview.imageUrl ? <Image src={preview.imageUrl} alt={preview.title} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized={!canOptimizePortfolioImage(preview.imageUrl)} /> : <span>{preview.initials}</span>}</div>}
         <div className="preview-copy"><p className="eyebrow">{preview.category}</p><h2 id="preview-title">{preview.title}</h2>{preview.organization && <p className="preview-org">{preview.organization}</p>}{preview.date && <p className="preview-date">{preview.date}</p>}<p className="preview-description">{preview.description}</p>{preview.url && <a className="button primary" href={preview.url} target="_blank" rel="noreferrer">View project <span aria-hidden="true">↗</span></a>}</div>

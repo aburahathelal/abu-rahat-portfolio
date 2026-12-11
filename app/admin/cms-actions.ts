@@ -87,11 +87,14 @@ export async function deleteCmsImage(pathValue: string) {
   const supabase = await requireRole(isProfileImage ? ["super_admin", "editor"] : CONTENT_ROLES);
   if (!isProfileImage && !path.startsWith("items/")) throw new Error("Invalid media path.");
   const [profile, item, post, settings] = await Promise.all([
-    supabase.from("profiles").select("id").eq("photo_path", path).maybeSingle(),
-    supabase.from("portfolio_items").select("id").eq("image_path", path).maybeSingle(),
-    supabase.from("portfolio_posts").select("id").eq("cover_path", path).maybeSingle(),
-    supabase.from("portfolio_site_settings").select("id").eq("og_image_path", path).maybeSingle(),
+    supabase.from("profiles").select("id").eq("photo_path", path).limit(1).maybeSingle(),
+    supabase.from("portfolio_items").select("id").eq("image_path", path).limit(1).maybeSingle(),
+    supabase.from("portfolio_posts").select("id").eq("cover_path", path).limit(1).maybeSingle(),
+    supabase.from("portfolio_site_settings").select("id").eq("og_image_path", path).limit(1).maybeSingle(),
   ]);
+  if ([profile, item, post, settings].some((result) => result.error)) {
+    throw new Error("Could not verify whether this image is still in use. It was not deleted.");
+  }
   if (profile.data || item.data || post.data || settings.data) throw new Error("This image is in use. Remove its reference before deleting it.");
   const { error } = await supabase.storage.from("portfolio-media").remove([path]);
   if (error) throw new Error("Could not delete this media file.");

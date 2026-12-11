@@ -84,7 +84,8 @@ export async function deletePortfolioItem(id: string) {
   if (readError || !item) throw new Error("This portfolio entry could not be found.");
   const { error } = await supabase.from("portfolio_items").delete().eq("id", id);
   if (error) throw new Error("Could not delete this portfolio entry.");
-  if (item.image_path) await supabase.storage.from("portfolio-media").remove([item.image_path]);
+  // Keep the file in the media library. It may be shared by a blog cover or
+  // another portfolio record; the guarded media action owns file deletion.
   revalidatePortfolio();
 }
 
@@ -113,7 +114,7 @@ export async function importPortfolioSeed() {
     phone: profile.phone, location: profile.location, github: profile.github, linkedin: profile.linkedin,
     facebook: profile.facebook, instagram: profile.instagram, telegram: profile.telegram, x_handle: profile.xHandle,
     photo_path: profile.photoPath, photo_url: profile.photoUrl,
-  }, { onConflict: "id" });
+  }, { onConflict: "id", ignoreDuplicates: true });
   if (profileResult.error) throw new Error("Could not import the original profile.");
   if (skills.length) {
     const result = await supabase.from("portfolio_skills").upsert(skills.map((skill, sort_order) => ({ label: skill.label, sort_order })), { onConflict: "label" });
